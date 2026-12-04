@@ -1218,8 +1218,31 @@ function doUndo(){
   touch(); renderNote(); markUndo(); toast('Rückgängig gemacht');
 }
 function touch(){ const n=note(); if(n){n.updated=Date.now();save();} }
-function grow(ta){ if(!ta) return; ta.style.height='auto'; const h=ta.scrollHeight; if(h) ta.style.height=h+'px'; }
-function growAll(){ document.querySelectorAll('#scrNote textarea').forEach(grow); }
+/* Textfelder wachsen mit ihrem Inhalt. Zum Messen wird ein Feld kurz auf "auto"
+   gesetzt -- in diesem Augenblick schrumpft die Seite, und der Browser springt
+   nach oben (bei langen Notizen nach jedem Buchstaben, danach holte das Handy die
+   Schreibstelle wieder zurück). Darum wird die Seitenhöhe während des Messens
+   festgehalten und die Scroll-Position danach wiederhergestellt. */
+function ohneSprung(fn){
+  const y=window.scrollY, b=document.body.style, alt=b.minHeight;
+  b.minHeight=document.documentElement.scrollHeight+'px';
+  try{ fn(); }
+  finally{ b.minHeight=alt; if(Math.abs(window.scrollY-y)>1) window.scrollTo(0,y); }
+}
+function growRoh(ta){
+  const vorher=ta.offsetHeight;
+  ta.style.height='auto'; const h=ta.scrollHeight; if(h) ta.style.height=h+'px';
+  return ta.offsetHeight>vorher;
+}
+function grow(ta){ let mehr=false; if(ta) ohneSprung(()=>{ mehr=growRoh(ta); }); return mehr; }
+function growAll(){ ohneSprung(()=>document.querySelectorAll('#scrNote textarea').forEach(growRoh)); }
+/* Kommt beim Schreiben am Ende eine Zeile dazu, soll sie nicht hinter der Tastatur verschwinden */
+function schreibstelleZeigen(ta){
+  if(!ta||ta.selectionEnd!==ta.value.length) return;
+  const vv=window.visualViewport, unten=(vv?vv.offsetTop+vv.height:window.innerHeight)-16;
+  const r=ta.getBoundingClientRect();
+  if(r.bottom>unten) window.scrollBy(0,r.bottom-unten);
+}
 
 function grip(id){
   return `<button class="grip" data-grip="${id}" aria-label="Verschieben">
@@ -1299,12 +1322,16 @@ function renderNote(){
       ${done.length} abgehakte${done.length===1?'r Eintrag':' Einträge'}</button>`;
     if(openDone) html+='<div class="doneBox">'+done.map(rowLine).join('')+'</div>';
   }
-  $('#lines').innerHTML=html;
-
-  const endBtn=$('#endTime'); if(endBtn) endBtn.textContent=usesEnd()?'Endzeit ausblenden':'Endzeit anzeigen';
-  planBoxZeichnen(n);
-  n.blocks.forEach(b=>{ if(isRow(b)){ const ta=$(`[data-txt="${b.id}"]`); if(ta) ta.value=b.text; } });
-  requestAnimationFrame(growAll);
+  // Beim Neuaufbau sind alle Felder erst einzeilig -- ohne Festhalten der Höhe
+  // würde die Seite dabei nach oben springen
+  ohneSprung(()=>{
+    $('#lines').innerHTML=html;
+    const endBtn=$('#endTime'); if(endBtn) endBtn.textContent=usesEnd()?'Endzeit ausblenden':'Endzeit anzeigen';
+    planBoxZeichnen(n);
+    n.blocks.forEach(b=>{ if(isRow(b)){ const ta=$(`[data-txt="${b.id}"]`); if(ta) ta.value=b.text; } });
+    document.querySelectorAll('#scrNote textarea').forEach(growRoh);
+  });
+  requestAnimationFrame(growAll);      // falls die Schrift erst jetzt fertig geladen ist
   fillMedia(); markUndo();
 }
 function blockById(id){ return note().blocks.find(b=>b.id===id); }
@@ -1549,7 +1576,9 @@ $('#lines').addEventListener('input',e=>{
   if(e.target.dataset.end){ snapText('e:'+e.target.dataset.end); blockById(e.target.dataset.end).end=e.target.value; touch(); return; }
   if(!e.target.dataset.txt) return;
   snapText('x:'+e.target.dataset.txt);
-  blockById(e.target.dataset.txt).text=e.target.value; grow(e.target); touch();
+  blockById(e.target.dataset.txt).text=e.target.value;
+  if(grow(e.target)) schreibstelleZeigen(e.target);
+  touch();
 });
 $('#lines').addEventListener('keydown',e=>{
   const id=e.target.dataset.txt; if(!id) return;
@@ -1940,11 +1969,13 @@ function renderWochenplan(n){
   h+='<div class="wpTage">'+w.tage.map((t,i)=>ed?wpTagEdit(t,i,w.tage.length):wpTagAnsicht(t)).join('')+'</div>';
   if(ed) h+=wpTagNeuHtml(w);
   else if(!w.tage.length) h+='<div class="empty">In dieser Woche steht noch nichts.<br>Tipp oben auf „Bearbeiten".</div>';
-  $('#wp').innerHTML=h;
+  ohneSprung(()=>{
+    $('#wp').innerHTML=h;
+    document.querySelectorAll('#wp textarea').forEach(growRoh);
+  });
   // aktive Woche in der Leiste sichtbar machen
   const lst=$('#wpWochen'), on=lst&&lst.querySelector('.on');
   if(on) lst.scrollLeft=Math.max(0,on.offsetLeft-lst.clientWidth/2+on.offsetWidth/2);
-  document.querySelectorAll('#wp textarea').forEach(grow);
 }
 
 /* ---- Tippen ---- */
