@@ -15,7 +15,7 @@
 :root{
   --bg:#0C1017; --panel:#141A24; --panel2:#1A2130; --line:#232B3A;
   --text:#EAEFF7; --dim:#8792A5; --dimmer:#5C6678; --blue:#3E7BFA; --mint:#67E8F0;
-  --red:#E5646A; --todo:#FFCE5C; --fs:17px;
+  --red:#E5646A; --todo:#9C8CFF; --todo-rgb:156,140,255; --fs:17px;
   color-scheme:dark;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -80,7 +80,7 @@ button{font:inherit;background:none;border:0;color:inherit;cursor:pointer}
 .schnell{display:flex;gap:8px;margin:-4px 0 16px}
 /* Zeitplan: fuer welchen Tag er gilt -- damit steht er automatisch im Kalender.
    Der Kasten erscheint nur in Notizen mit Zeitplan-Eintraegen. */
-.planBox{display:none;background:rgba(255,206,92,.06);border:1px solid rgba(255,206,92,.35);border-radius:14px;
+.planBox{display:none;background:rgba(var(--todo-rgb),.06);border:1px solid rgba(var(--todo-rgb),.35);border-radius:14px;
   padding:10px 11px;margin:0 0 16px}
 .planBox.on{display:block}
 .planBox .lbl{display:block;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--todo);
@@ -88,17 +88,17 @@ button{font:inherit;background:none;border:0;color:inherit;cursor:pointer}
 .planTage{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .planTage button,.planTage label{border:1px solid var(--line);background:var(--panel2);border-radius:999px;
   padding:7px 12px;font-size:13.5px;color:var(--text)}
-.planTage .on{border-color:var(--todo);color:var(--todo);background:rgba(255,206,92,.14);font-weight:600}
+.planTage .on{border-color:var(--todo);color:var(--todo);background:rgba(var(--todo-rgb),.14);font-weight:600}
 .planTage label{position:relative;display:flex;align-items:center;gap:6px;overflow:hidden}
 .planTage label svg{width:14px;height:14px;flex:0 0 auto}
 .planTage label input{position:absolute;inset:0;width:100%;height:100%;opacity:0}
 .planHinweis{font-size:12px;color:var(--dim);margin:8px 1px 0;line-height:1.4}
 .planBtn{display:flex;align-items:center;gap:10px;width:100%;padding:10px 13px;border-radius:12px;
-  border:1px solid rgba(255,206,92,.4);background:rgba(255,206,92,.12);color:var(--todo);text-align:left;margin:10px 0 0}
+  border:1px solid rgba(var(--todo-rgb),.4);background:rgba(var(--todo-rgb),.12);color:var(--todo);text-align:left;margin:10px 0 0}
 .planBtn svg{width:19px;height:19px;flex:0 0 auto}
 .planBtn span{flex:1;min-width:0;font-size:14.5px;font-weight:600}
 .planBtn small{flex:0 0 auto;font-size:12px;color:var(--dim)}
-.planBtn:active{background:rgba(255,206,92,.18)}
+.planBtn:active{background:rgba(var(--todo-rgb),.18)}
 /* Unter einem eingeplanten To-do steht, wann es im Kalender liegt */
 .kalTag{flex:0 0 calc(100% - 35px);min-width:0;display:flex;align-items:center;gap:6px;text-align:left;margin:0 0 3px 35px;
   padding:2px 0;font-size:12px;color:var(--todo)}
@@ -243,23 +243,23 @@ button{font:inherit;background:none;border:0;color:inherit;cursor:pointer}
 .nowLine{position:absolute;left:0;right:0;height:2px;background:var(--red);z-index:2;pointer-events:none}
 /* To-dos im Kalender: gelb umrandet -- Termine bleiben blau gefuellt.
    So sieht man auf einen Blick, was fest steht und was man sich vorgenommen hat. */
-.slot.todo,.allBar.todo{background:rgba(255,206,92,.15);border:1px solid rgba(255,206,92,.65);color:var(--text);font-weight:600}
+.slot.todo,.allBar.todo{background:rgba(var(--todo-rgb),.15);border:1px solid rgba(var(--todo-rgb),.65);color:var(--text);font-weight:600}
 .slot.todo small{opacity:1;font-weight:600;color:var(--todo)}
 .slot.todo.done,.allBar.todo.done{opacity:.42;text-decoration:line-through}
 /* halbe Breite: Platz sparen, damit vom Titel möglichst viel zu lesen ist */
 .slot.eng{font-size:8.5px;padding:2px 1px 2px 2px;letter-spacing:-.02em}
 .slot.eng small{display:none}
 .slotMehr{position:absolute;right:1px;z-index:2;font-size:9px;font-weight:700;line-height:1;color:var(--todo);
-  background:var(--bg);border:1px solid rgba(255,206,92,.65);border-radius:8px;padding:2px 4px;pointer-events:none}
+  background:var(--bg);border:1px solid rgba(var(--todo-rgb),.65);border-radius:8px;padding:2px 4px;pointer-events:none}
 .dhFest{display:block;font-size:8.5px;color:var(--dimmer);white-space:normal;line-height:1.2;overflow-wrap:anywhere}
 .dhFest.frei{color:var(--red)}
 .cell .dots i.t{background:var(--todo)}
 .lg{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 5px 0 0;vertical-align:-1px}
 .lg.lgT{background:var(--blue)}
-.lg.lgD{background:rgba(255,206,92,.15);border:1px solid rgba(255,206,92,.65);margin-left:12px}
+.lg.lgD{background:rgba(var(--todo-rgb),.15);border:1px solid rgba(var(--todo-rgb),.65);margin-left:12px}
 /* To-dos in der Tagesansicht -- eigener Block unter den Terminen */
 .tdKopf{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--todo);font-weight:600;margin:20px 2px 8px}
-.td{display:flex;align-items:center;gap:11px;background:var(--panel);border:1px solid rgba(255,206,92,.3);
+.td{display:flex;align-items:center;gap:11px;background:var(--panel);border:1px solid rgba(var(--todo-rgb),.3);
   border-radius:13px;padding:10px 12px;margin-bottom:8px}
 .td .t{flex:1;min-width:0;text-align:left}
 .td .t b{display:block;font-size:15.5px;font-weight:600;overflow-wrap:anywhere}
@@ -271,7 +271,7 @@ button{font:inherit;background:none;border:0;color:inherit;cursor:pointer}
   color:var(--text);font:inherit;font-size:15px;padding:10px;color-scheme:dark}
 .tpTage{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .pickBox .tpTage button{width:auto;margin:0;padding:8px 11px;font-size:13.5px;border-radius:999px}
-.pickBox .tpTage button.on{border-color:var(--todo);color:var(--todo);background:rgba(255,206,92,.12)}
+.pickBox .tpTage button.on{border-color:var(--todo);color:var(--todo);background:rgba(var(--todo-rgb),.12)}
 .tpCheck{display:flex;align-items:center;gap:9px;margin:12px 0 0;font-size:14px;color:var(--dim)}
 .tpCheck input{width:20px;height:20px;accent-color:var(--todo)}
 .tpZeit{display:flex;gap:10px;margin-top:10px}
@@ -366,6 +366,28 @@ body.dragging textarea{pointer-events:none}
 .doneHead .arrow{display:inline-block;transition:transform .18s;font-size:18px;color:var(--dimmer)}
 .doneHead .arrow.up{transform:rotate(90deg)}
 .doneBox{padding-top:2px;opacity:.85}
+/* Tage in Listen und Zeitplänen: Überschrift je Tag, vergangene Tage eingeklappt */
+.tagKopf{display:flex;align-items:center;gap:6px;margin:18px 0 6px;padding:6px 6px 6px 4px;border-radius:12px;
+  background:rgba(var(--todo-rgb),.08);border-left:3px solid var(--todo)}
+.tagKopf.erst{margin-top:2px}
+.tagKopf.vorbei{opacity:.62;border-left-color:var(--dimmer);background:var(--panel)}
+.tkAuf{flex:0 0 30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--dim)}
+.tkAuf span{display:inline-block;font-size:19px;line-height:1;transform:rotate(90deg);transition:transform .15s}
+.tagKopf.zu .tkAuf span{transform:none}
+.tkDatum{position:relative;flex:1;min-width:0;overflow:hidden;padding:4px 0}
+.tkDatum b{display:block;font-size:15.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tkDatum b i{font-style:normal;color:var(--todo)}
+.tagKopf.vorbei .tkDatum b i{color:var(--dim)}
+.tkDatum input{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.tkInfo{flex:0 0 auto;font-size:12px;color:var(--dim);white-space:nowrap}
+.tkWeg{flex:0 0 28px;height:28px;border-radius:50%;color:var(--dimmer);font-size:19px;line-height:1;
+  display:flex;align-items:center;justify-content:center}
+.naechsterTag{display:flex;align-items:center;gap:10px;width:100%;margin:12px 0 6px;padding:11px 13px;border-radius:12px;
+  border:1px dashed rgba(var(--todo-rgb),.6);background:rgba(var(--todo-rgb),.07);color:var(--todo);
+  font-size:15px;font-weight:600;text-align:left}
+.naechsterTag svg{width:19px;height:19px;flex:0 0 auto}
+.naechsterTag small{margin-left:auto;color:var(--dim);font-weight:500;font-size:12.5px}
+.naechsterTag:active{background:rgba(var(--todo-rgb),.16)}
 .tipline{color:var(--dimmer);font-size:12px;margin:2px 0 0;padding-left:35px}
 
 /* Medienblöcke */
@@ -1049,7 +1071,7 @@ function preview(n){
   const first=n.blocks.find(b=>(b.type==='line'||b.type==='plan')&&b.text.trim());
   const open=n.blocks.filter(b=>(b.type==='line'||b.type==='plan')&&b.check===false).length;
   if(first) return (open?open+' offen · ':'')+((first.type==='plan'&&first.time?first.time+' ':'')+first.text.trim());
-  const media=n.blocks.filter(b=>b.type!=='line').length;
+  const media=n.blocks.filter(b=>b.type!=='line'&&b.type!=='tag').length;
   return media?media+(media===1?' Anhang':' Anhänge'):'Leere Notiz';
 }
 function sorted(list){
@@ -1300,8 +1322,22 @@ function renderNote(){
   const done=n.blocks.filter(b=>isRow(b)&&b.check===true);
   const openDone=cfg.done==='show'?true:showDone;
 
-  let html=open.map(b=>isRow(b)?rowLine(b):rowMedia(b)).join('');
+  let html='';
+  if(hatTage(n)){
+    // Jeder Tag mit eigener Überschrift; eingeklappte Tage zeigen nur die Überschrift
+    tagListe(n).forEach(t=>{
+      const zu=tagIstZu(t);
+      html+=tagKopfHtml(t,zu);
+      if(!zu) html+=t.bloecke.filter(b=>!(isRow(b)&&b.check===true)).map(b=>isRow(b)?rowLine(b):rowMedia(b)).join('');
+    });
+  }else html=open.map(b=>isRow(b)?rowLine(b):rowMedia(b)).join('');
   html+=`<button class="addRow" id="inlineAdd"><span>+</span> Listeneintrag</button>`;
+  if(kannTage(n)){
+    const nd=naechsterTagDatum(n), t=tagTitel(nd);
+    html+=`<button class="naechsterTag" id="naechsterTag">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M12 13.5v5M9.5 16h5"/></svg>
+      Nächster Tag<small>${t.rel?t.rel+' · ':''}${t.text}</small></button>`;
+  }
   html+=`<div class="addTools">
     <button data-add="image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M4 18l5-5 4 4 3-2 4 4"/></svg>Bild</button>
     <button data-add="draw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21l4-1 11-11a2.5 2.5 0 0 0-3.5-3.5L3.5 16.5 3 21z"/><path d="M14 6l4 4"/></svg>Zeichnung</button>
@@ -1335,17 +1371,115 @@ function renderNote(){
   fillMedia(); markUndo();
 }
 function blockById(id){ return note().blocks.find(b=>b.id===id); }
+
+/* ---------------------------------------------------------
+   Tage in einer Notiz: ein Trenner-Block {type:'tag', d:'JJJJ-MM-TT'}
+   beginnt einen neuen Tag. Alles davor gehört zum ersten Tag (n.planTag).
+   So bleibt ein Plan über mehrere Tage übersichtlich statt einer langen Liste.
+--------------------------------------------------------- */
+const istTrenner=b=>!!b&&b.type==='tag';
+const hatTage=n=>!!n&&n.blocks.some(istTrenner);
+/* Tag jedes Blocks: Map Block-ID -> JJJJ-MM-TT */
+function abschnitte(n){
+  const m=new Map(); let cur=n.planTag||'';
+  n.blocks.forEach(b=>{ if(istTrenner(b)) cur=b.d||cur; m.set(b.id,cur); });
+  return m;
+}
+/* Die Tage als Liste: [{key, d, trenner, bloecke}] -- der erste ohne Trenner */
+function tagListe(n){
+  const out=[{key:'erst:'+n.id,d:n.planTag||todayIso(),trenner:null,bloecke:[]}];
+  n.blocks.forEach(b=>{
+    if(istTrenner(b)) out.push({key:b.id,d:b.d||out[out.length-1].d,trenner:b,bloecke:[]});
+    else out[out.length-1].bloecke.push(b);
+  });
+  return out;
+}
+/* Eingeklappt? Vergangene Tage von selbst, sonst wie zuletzt angetippt */
+const tagAufZu=new Map();
+function tagIstZu(t){ return tagAufZu.has(t.key)?tagAufZu.get(t.key):t.d<todayIso(); }
+const WTAG_LANG=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
+function tagTitel(iso){
+  const h=todayIso(), [y,m,d]=iso.split('-').map(Number);
+  const rel=iso===h?'Heute':iso===addDays(h,1)?'Morgen':iso===addDays(h,-1)?'Gestern':'';
+  return {rel, text:WTAG_LANG[new Date(y,m-1,d).getDay()]+', '+p2(d)+'.'+p2(m)+'.'};
+}
+function tagKopfHtml(t,zu){
+  const eintraege=t.bloecke.filter(b=>(b.type==='line'||b.type==='plan')&&b.check!==null&&b.text.trim());
+  const offen=eintraege.filter(b=>b.check===false).length;
+  const info=!eintraege.length?'noch leer':offen?offen+' offen':'alles erledigt ✓';
+  const {rel,text}=tagTitel(t.d), h=todayIso();
+  return `<div class="tagKopf${t.trenner?'':' erst'}${zu?' zu':''}${t.d<h?' vorbei':''}"${t.trenner?` data-id="${t.trenner.id}"`:''}>
+    <button class="tkAuf" data-tagauf="${t.key}" aria-label="${zu?'Tag aufklappen':'Tag einklappen'}"><span>›</span></button>
+    <label class="tkDatum"><b>${rel?`<i>${rel}</i> · `:''}${text}</b>
+      <input type="date" data-tagdatum="${t.trenner?t.trenner.id:''}" value="${t.d}" aria-label="Datum ändern"></label>
+    <span class="tkInfo">${info}</span>
+    ${t.trenner?`<button class="tkWeg" data-tagweg="${t.trenner.id}" aria-label="Tag entfernen">×</button>`:''}
+  </div>`;
+}
+/* Für Listen und Zeitpläne -- nicht für reine Texte */
+function tagOeffnenFuer(n,id){
+  if(!hatTage(n)) return;
+  const t=tagListe(n).find(x=>x.bloecke.some(b=>b.id===id));
+  if(t) tagAufZu.set(t.key,false);
+}
+function kannTage(n){ return n.blocks.some(b=>(b.type==='line'&&b.check!==null)||b.type==='plan'); }
+function naechsterTagDatum(n){
+  const tage=tagListe(n), letzter=tage[tage.length-1].d, h=todayIso();
+  const neu=addDays(letzter,1);
+  return neu<h?h:neu;          // ein alter Plan geht nicht in der Vergangenheit weiter
+}
+function naechsterTag(){
+  const n=note(); if(!n) return;
+  snap();
+  if(!n.planTag) n.planTag=todayIso();
+  const d=naechsterTagDatum(n);
+  const trenner={id:uid(),type:'tag',d};
+  // vergangene Tage ab jetzt eingeklappt, der neue offen
+  tagAufZu.delete(trenner.id);
+  const b={id:uid(),type:isPlanNote()?'plan':'line',text:'',check:false};
+  if(b.type==='plan'){ b.time='08:00'; if(usesEnd()) b.end=plus('08:00',30); }
+  n.blocks.push(trenner,b); touch(); renderNote();
+  const ta=$(`[data-txt="${b.id}"]`);
+  if(ta){ ta.focus(); ta.scrollIntoView({block:'center'}); }
+  const t=tagTitel(d); toast('Neuer Tag: '+(t.rel?t.rel+', ':'')+t.text);
+}
+function tagDatumSetzen(id,iso){
+  const n=note(); if(!n||!iso) return;
+  if(!id){ planTagSetzen(iso); return; }          // erster Tag = n.planTag
+  const tr=n.blocks.find(b=>b.id===id&&istTrenner(b)); if(!tr||tr.d===iso) return;
+  snap();
+  // Erledigtes bleibt an dem Tag, an dem es erledigt wurde (wie beim ersten Tag)
+  const i=n.blocks.indexOf(tr);
+  for(let k=i+1;k<n.blocks.length&&!istTrenner(n.blocks[k]);k++){
+    const b=n.blocks[k]; if(b.type==='plan'&&b.check===true&&!b.kal) b.kal={d:tr.d};
+  }
+  tr.d=iso; touch(); renderNote();
+  const t=tagTitel(iso); toast('Tag geändert: '+(t.rel?t.rel+', ':'')+t.text);
+}
+function tagEntfernen(id){
+  const n=note(); if(!n) return;
+  const i=n.blocks.findIndex(b=>b.id===id&&istTrenner(b)); if(i<0) return;
+  let voll=false;
+  for(let k=i+1;k<n.blocks.length&&!istTrenner(n.blocks[k]);k++) if((n.blocks[k].text||'').trim()) voll=true;
+  if(voll&&!confirm('Diesen Tag entfernen?\n\nDie Einträge bleiben erhalten und gehören dann zum Tag davor.')) return;
+  snap(); n.blocks.splice(i,1); touch(); renderNote();
+  toast(voll?'Tag entfernt – Einträge gehören jetzt zum Tag davor':'Tag entfernt');
+}
 function isPlanNote(){ const n=note(); return !!n && n.blocks.some(b=>b.type==='plan'); }
 function plus(time,min){
   const [h,m]=time.split(':').map(Number);
   const d=new Date(2000,0,1,h,m+min);
   return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
 }
-function nextTime(){
-  const n=note();
-  const last=[...n.blocks].reverse().find(b=>b.type==='plan'&&b.time);
-  if(!last) return '08:00';
-  return last.end||plus(last.time,30);   // schließt direkt ans Ende des Vorgängers an
+function nextTime(i){
+  const n=note(); if(i===undefined) i=n.blocks.length;
+  // schliesst ans Ende des letzten Eintrags DESSELBEN Tages an; ein neuer Tag beginnt um 8 Uhr
+  for(let k=i-1;k>=0;k--){
+    const b=n.blocks[k];
+    if(istTrenner(b)) break;
+    if(b.type==='plan'&&b.time) return b.end||plus(b.time,30);
+  }
+  return '08:00';
 }
 function usesEnd(){ const n=note(); return !!n&&n.blocks.some(b=>b.type==='plan'&&b.end!==undefined); }
 function newLine(afterId,check){
@@ -1354,7 +1488,7 @@ function newLine(afterId,check){
   if(check===false&&isPlanNote()) return newPlan(afterId);
   const n=note(), b={id:uid(),type:'line',text:'',check};
   const i=afterId?n.blocks.findIndex(x=>x.id===afterId)+1:n.blocks.length;
-  n.blocks.splice(i,0,b); touch(); renderNote();
+  n.blocks.splice(i,0,b); tagOeffnenFuer(n,b.id); touch(); renderNote();
   const ta=$(`[data-txt="${b.id}"]`); if(ta) ta.focus();
 }
 /* Ziehen mit dem Griff: die Zeile wandert im DOM mit, beim Loslassen
@@ -1366,11 +1500,22 @@ let letzterEnter=null;
 function rowsInFlow(){ return [...$('#lines').children].filter(el=>el.dataset&&el.dataset.id); }
 function commitOrder(){
   const n=note();
-  const ids=rowsInFlow().map(el=>el.dataset.id);
-  const map=new Map(n.blocks.map(b=>[b.id,b]));
-  const moved=ids.map(id=>map.get(id)).filter(Boolean);
-  const rest=n.blocks.filter(b=>!ids.includes(b.id));
-  n.blocks=[...moved,...rest];
+  const ids=rowsInFlow().map(el=>el.dataset.id), sichtbar=new Set(ids);
+  /* Nicht angezeigte Blöcke (abgehakt, eingeklappter Tag) bleiben bei IHREM Tag
+     und kommen ans Ende dieses Tages -- früher rutschten sie ans Ende der Notiz
+     und damit in den letzten Tag. Schlüssel: ID des Trenners ('' = erster Tag). */
+  const rest=new Map(); let tag='';
+  n.blocks.forEach(b=>{
+    if(istTrenner(b)) tag=b.id;
+    if(!sichtbar.has(b.id)){ if(!rest.has(tag)) rest.set(tag,[]); rest.get(tag).push(b); }
+  });
+  const map=new Map(n.blocks.map(b=>[b.id,b])), out=[];
+  let akt='';
+  const tagAbschliessen=()=>{ out.push(...(rest.get(akt)||[])); rest.delete(akt); };
+  ids.forEach(id=>{ const b=map.get(id); if(!b) return; if(istTrenner(b)){ tagAbschliessen(); akt=b.id; } out.push(b); });
+  tagAbschliessen();
+  rest.forEach(arr=>out.push(...arr));
+  n.blocks=out;
   touch();
 }
 $('#lines').addEventListener('pointerdown',e=>{
@@ -1384,7 +1529,7 @@ $('#lines').addEventListener('pointerdown',e=>{
 addEventListener('pointermove',e=>{
   if(!dragId||!dragRow) return;
   const under=document.elementFromPoint(e.clientX,e.clientY);
-  const row=under&&under.closest?.('.line,.media');
+  const row=under&&under.closest?.('.line,.media,.tagKopf');
   if(!row||row===dragRow||!row.dataset.id) return;
   if(row.parentElement!==dragRow.parentElement) return;
   const rows=[...dragRow.parentElement.children];
@@ -1400,13 +1545,13 @@ addEventListener('pointerup',()=>{
 function newPlan(after){
   snap();
   const n=note();
-  const start=nextTime();
+  const i=after?n.blocks.findIndex(x=>x.id===after)+1:n.blocks.length;
+  const start=nextTime(i);
   const b={id:uid(),type:'plan',text:'',check:false,time:start};
   // Ein neuer Zeitplan gilt zunächst für heute -- oben in der Notiz umstellbar
   if(!n.planTag) n.planTag=todayIso();
   if(usesEnd()||!n.blocks.some(x=>x.type==='plan')) b.end=plus(start,30);
-  const i=after?n.blocks.findIndex(x=>x.id===after)+1:n.blocks.length;
-  n.blocks.splice(i,0,b); touch(); renderNote();
+  n.blocks.splice(i,0,b); tagOeffnenFuer(n,b.id); touch(); renderNote();
   const ta=$(`[data-txt="${b.id}"]`); if(ta) ta.focus();
 }
 function toggleEnd(){
@@ -1421,16 +1566,24 @@ function clearTimes(){
   snap();
   const n=note();
   n.blocks.forEach(b=>{ if(b.type==='plan'){ b.type='line'; delete b.time; delete b.end; delete b.kal; } });
-  delete n.planTag;                       // ohne Uhrzeiten ist es wieder eine normale Liste
+  if(!hatTage(n)) delete n.planTag;       // ohne Uhrzeiten ist es wieder eine normale Liste (Tage bleiben)
   touch(); renderNote(); toast('Uhrzeiten entfernt');
 }
 function sortPlans(){
   snap();
   const n=note();
-  const idx=[], plans=[];
-  n.blocks.forEach((b,i)=>{ if(b.type==='plan'){ idx.push(i); plans.push(b); } });
-  plans.sort((a,b)=>(a.time||'99:99').localeCompare(b.time||'99:99'));
-  idx.forEach((pos,k)=>n.blocks[pos]=plans[k]);
+  // je Tag für sich sortieren -- sonst würden Einträge zwischen den Tagen wandern
+  const gruppen=new Map(); let tag=0;
+  n.blocks.forEach((b,i)=>{
+    if(istTrenner(b)){ tag++; return; }
+    if(b.type!=='plan') return;
+    if(!gruppen.has(tag)) gruppen.set(tag,{idx:[],plans:[]});
+    gruppen.get(tag).idx.push(i); gruppen.get(tag).plans.push(b);
+  });
+  gruppen.forEach(g=>{
+    g.plans.sort((a,b)=>(a.time||'99:99').localeCompare(b.time||'99:99'));
+    g.idx.forEach((pos,k)=>n.blocks[pos]=g.plans[k]);
+  });
   touch(); renderNote(); toast('Nach Uhrzeit sortiert');
 }
 
@@ -1570,8 +1723,12 @@ $('#title').addEventListener('keydown',e=>{
   if(e.key==='Enter'&&istWochenplan(note())){ e.preventDefault(); e.target.blur(); return; }
   if(e.key==='Enter'){ e.preventDefault(); const f=$('#lines textarea'); if(f) f.focus(); else newLine(null,false); }
 });
+$('#lines').addEventListener('change',e=>{
+  if(e.target.dataset&&e.target.dataset.tagdatum!==undefined) tagDatumSetzen(e.target.dataset.tagdatum,e.target.value);
+});
 $('#lines').addEventListener('input',e=>{
   letzterEnter=null;
+  if(e.target.dataset.tagdatum!==undefined) return;     // das erledigt 'change'
   if(e.target.dataset.time){ snapText('t:'+e.target.dataset.time); blockById(e.target.dataset.time).time=e.target.value; touch(); return; }
   if(e.target.dataset.end){ snapText('e:'+e.target.dataset.end); blockById(e.target.dataset.end).end=e.target.value; touch(); return; }
   if(!e.target.dataset.txt) return;
@@ -1632,6 +1789,14 @@ $('#lines').addEventListener('keydown',e=>{
 $('#lines').addEventListener('click',async e=>{
   letzterEnter=null;
   if(e.target.closest('#inlineAdd')){ newLine(null,false); return; }
+  if(e.target.closest('#naechsterTag')){ naechsterTag(); return; }
+  const ta_=e.target.closest('[data-tagauf]');
+  if(ta_){ const n=note(), t=tagListe(n).find(x=>x.key===ta_.dataset.tagauf);
+    if(t){ tagAufZu.set(t.key,!tagIstZu(t)); renderNote(); } return; }
+  const tw=e.target.closest('[data-tagweg]');
+  if(tw){ tagEntfernen(tw.dataset.tagweg); return; }
+  const td_=e.target.closest('[data-tagdatum]');
+  if(td_){ try{ td_.showPicker(); }catch(_){} return; }   // öffnet den Datumswähler auch am PC
   const tool=e.target.closest('.addTools [data-add]');
   if(tool){ doAdd(tool.dataset.add); return; }
   if(e.target.closest('#addPlan')){ newPlan(); return; }
@@ -1663,11 +1828,14 @@ function planBoxZeichnen(n){
     `<button data-plantag="${m}" class="${t===m?'on':''}">Morgen</button>`+
     `<label class="${sonst?'on':''}">${KAL_SVG}<span>${sonst?dayName(t)+' '+t.slice(8,10)+'.'+t.slice(5,7)+'.':'Anderer Tag'}</span>`+
     `<input type="date" id="planTagInput" value="${t}" aria-label="Tag des Zeitplans"></label>`;
-  $('#planHinweis').textContent=t
-    ? 'Alles aus diesem Zeitplan steht automatisch an diesem Tag im Kalender.'
-    : 'Wähle den Tag – dann steht dein Zeitplan automatisch im Kalender.';
+  const tage=hatTage(n)?tagListe(n).length:1;
+  box.querySelector('.lbl').textContent=tage>1?'Zeitplan ab':'Zeitplan für';
+  $('#planHinweis').textContent=!t
+    ? 'Wähle den Tag – dann steht dein Zeitplan automatisch im Kalender.'
+    : tage>1?'Jeder Tag aus diesem Zeitplan steht automatisch an seinem Datum im Kalender.'
+            :'Alles aus diesem Zeitplan steht automatisch an diesem Tag im Kalender.';
   const mit=plaene.filter(b=>b.text.trim()).length;
-  $('#planBtn').querySelector('small').textContent=mit?mit+(mit===1?' Eintrag':' Einträge'):'';
+  $('#planBtn').querySelector('small').textContent=(mit?mit+(mit===1?' Eintrag':' Einträge'):'')+(tage>1?' · '+tage+' Tage':'');
 }
 function planTagSetzen(iso){
   const n=note(); if(!n||!iso) return;
@@ -1676,11 +1844,12 @@ function planTagSetzen(iso){
      Alte neben den neuen Einträgen und nichts ist mehr lesbar. */
   const alt=n.planTag;
   let fest=0;
-  if(alt&&alt!==iso) n.blocks.forEach(b=>{
+  const grenze=n.blocks.findIndex(istTrenner);          // nur der erste Tag zieht um
+  if(alt&&alt!==iso) n.blocks.slice(0,grenze<0?n.blocks.length:grenze).forEach(b=>{
     if(b.type==='plan'&&b.check===true&&!b.kal&&!b.nk){ b.kal={d:alt}; fest++; }
   });
   n.planTag=iso; touch(); renderNote();
-  toast('Zeitplan gilt für '+dayName(iso)+', '+iso.slice(8,10)+'.'+iso.slice(5,7)+'.'+(fest?' Erledigtes bleibt am alten Tag.':''));
+  toast((hatTage(n)?'Erster Tag: ':isPlanNote()?'Zeitplan gilt für ':'Liste gilt für ')+dayName(iso)+', '+iso.slice(8,10)+'.'+iso.slice(5,7)+'.'+(fest?' Erledigtes bleibt am alten Tag.':''));
 }
 $('#planTage').addEventListener('click',e=>{
   const b=e.target.closest('[data-plantag]');
@@ -2612,9 +2781,11 @@ function kalSetzen(b,d,s,e){
   }else if(s){ b.kal.s=s; if(e) b.kal.e=e; }
 }
 /* An welchem Tag steht ein Eintrag im Kalender? '' = gar nicht */
-function tagVon(n,b){
+function tagVon(n,b,karte){
   if(b.nk&&b.check===true) return '';     // altes Erledigtes ohne bekannten Tag: nicht im Kalender
-  return b.kal?b.kal.d:(b.type==='plan'?(n.planTag||''):'');
+  if(b.kal) return b.kal.d;
+  if(b.type!=='plan') return '';
+  return (karte||abschnitte(n)).get(b.id)||n.planTag||'';
 }
 /* Ende eines Eintrags fürs Raster. Ohne eigene Endzeit reicht ein Zeitplan-
    Eintrag bis zum nächsten -- höchstens aber eine Stunde, damit eine lange
@@ -2624,14 +2795,14 @@ function planEnde(n,b){
   if(!s) return '';
   if(e&&e>s) return e;
   if(b.type!=='plan') return bisNach(s,30);
-  const tag=tagVon(n,b);
-  const naechste=n.blocks.filter(x=>x.type==='plan'&&x!==b&&x.time&&x.time>s&&tagVon(n,x)===tag)
+  const karte=abschnitte(n), tag=tagVon(n,b,karte);
+  const naechste=n.blocks.filter(x=>x.type==='plan'&&x!==b&&x.time&&x.time>s&&tagVon(n,x,karte)===tag)
     .map(x=>x.time).sort()[0];
   return (naechste&&mins(naechste)-mins(s)<=60)?naechste:bisNach(s,naechste?60:30);
 }
 function todosAm(iso){
   const out=[];
-  notes.forEach(n=>n.blocks.forEach(b=>{ if(istTodo(b)&&tagVon(n,b)===iso) out.push({n,b}); }));
+  notes.forEach(n=>{ const k=abschnitte(n); n.blocks.forEach(b=>{ if(istTodo(b)&&tagVon(n,b,k)===iso) out.push({n,b}); }); });
   return out.sort((x,y)=>(kalVon(x.b)||'99').localeCompare(kalVon(y.b)||'99'));
 }
 function todoFinden(nid,bid){
@@ -2650,7 +2821,8 @@ function kalLabel(b){
 function openZeitplan(nid){
   const n=notes.find(x=>x.id===nid); if(!n) return;
   planer={nid,rueck:true};
-  calD=n.planTag||todayIso();
+  const h=todayIso();
+  calD=(hatTage(n)&&tagListe(n).some(t=>t.d===h))?h:(n.planTag||h);
   const [y,m]=calD.split('-').map(Number); calY=y; calM=m-1;
   // gleich dorthin scrollen, wo der Plan anfängt
   const erste=todosAm(calD).map(x=>kalVon(x.b)).filter(Boolean).sort()[0];
@@ -3046,6 +3218,7 @@ function vorlageEinfuegen(){
     if(l.type==='line'&&!l.text.trim()) n.blocks.pop(); else break;
   }
   neu.forEach(t=>n.blocks.push({id:uid(),type:'line',text:t,check:false}));
+  tagOeffnenFuer(n,n.blocks[n.blocks.length-1].id);
   touch(); renderNote();
   toast(neu.length===1?'1 To-do hinzugefügt':neu.length+' To-dos hinzugefügt');
 }
