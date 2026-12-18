@@ -1,4 +1,4 @@
-const CACHE = 'notizen-v17';
+const CACHE = 'notizen-v18';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.png', './icon-maskable.png', './badge.png'];
 
 self.addEventListener('install', e => {

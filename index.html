@@ -380,6 +380,10 @@ body.dragging textarea{pointer-events:none}
 .tagKopf.vorbei .tkDatum b i{color:var(--dim)}
 .tkDatum input{position:absolute;inset:0;width:100%;height:100%;opacity:0}
 .tkInfo{flex:0 0 auto;font-size:12px;color:var(--dim);white-space:nowrap}
+.tkBlitz{flex:0 0 30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+  color:var(--blue);background:rgba(62,123,250,.1)}
+.tkBlitz svg{width:16px;height:16px}
+.tkBlitz:active{background:rgba(62,123,250,.25)}
 .tkWeg{flex:0 0 28px;height:28px;border-radius:50%;color:var(--dimmer);font-size:19px;line-height:1;
   display:flex;align-items:center;justify-content:center}
 .naechsterTag{display:flex;align-items:center;gap:10px;width:100%;margin:12px 0 6px;padding:11px 13px;border-radius:12px;
@@ -818,6 +822,21 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
     <div class="opt" id="optDone">
       <button data-done="hide">Einklappen</button>
       <button data-done="show">Immer zeigen</button>
+    </div>
+
+    <h4>Alte Tage</h4>
+    <p class="stat" style="margin:-4px 0 8px">Gilt für Listen und Zeitpläne mit mehreren Tagen (Taste „Nächster Tag“). Ältere Tage werden automatisch gelöscht – auch aus dem Kalender.</p>
+    <div class="opt" id="optTage">
+      <button data-tage="0">Nur heute</button>
+      <button data-tage="1">Bis gestern</button>
+      <button data-tage="3">3 Tage</button>
+      <button data-tage="7">1 Woche</button>
+      <button data-tage="-1">Nie löschen</button>
+    </div>
+    <p class="stat" style="margin:12px 0 8px">Unerledigte To-dos eines gelöschten Tages …</p>
+    <div class="opt" id="optMit">
+      <button data-mit="1">mitnehmen</button>
+      <button data-mit="0">mitlöschen</button>
     </div>
 
     <h4>Papierkorb</h4>
@@ -1410,9 +1429,10 @@ function tagKopfHtml(t,zu){
   const {rel,text}=tagTitel(t.d), h=todayIso();
   return `<div class="tagKopf${t.trenner?'':' erst'}${zu?' zu':''}${t.d<h?' vorbei':''}"${t.trenner?` data-id="${t.trenner.id}"`:''}>
     <button class="tkAuf" data-tagauf="${t.key}" aria-label="${zu?'Tag aufklappen':'Tag einklappen'}"><span>›</span></button>
-    <label class="tkDatum"><b>${rel?`<i>${rel}</i> · `:''}${text}</b>
+    <label class="tkDatum"><b>${rel?`<i>${rel}</i> · ${text.replace(/^(\w\w)\w*,/,'$1,')}`:text}</b>
       <input type="date" data-tagdatum="${t.trenner?t.trenner.id:''}" value="${t.d}" aria-label="Datum ändern"></label>
     <span class="tkInfo">${info}</span>
+    ${vorlage().items.length?`<button class="tkBlitz" data-tagvorlage="${t.key}" aria-label="${esc(vorlage().name)} hier einfügen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></button>`:''}
     ${t.trenner?`<button class="tkWeg" data-tagweg="${t.trenner.id}" aria-label="Tag entfernen">×</button>`:''}
   </div>`;
 }
@@ -1421,6 +1441,57 @@ function tagOeffnenFuer(n,id){
   if(!hatTage(n)) return;
   const t=tagListe(n).find(x=>x.bloecke.some(b=>b.id===id));
   if(t) tagAufZu.set(t.key,false);
+}
+/* Alte Tage aufräumen. cfg.tageBehalten = wie viele vergangene Tage bleiben
+   (0 = nur heute und später, 1 = bis gestern, ...; -1 = nie löschen).
+   Unerledigte To-dos alter Tage wandern in den ältesten Tag, der bleibt
+   (cfg.mitnehmen) -- Zeitplan-Einträge nicht, die gehören zu ihrem Datum.
+   Der neueste Tag bleibt immer, auch wenn er schon vorbei ist. */
+const behalteTage=()=>cfg.tageBehalten===undefined?1:cfg.tageBehalten;
+function alteTage(n,grenze){
+  if(istWochenplan(n)||!hatTage(n)) return null;
+  const tage=tagListe(n);
+  let bleiben=tage.filter(t=>t.d>=grenze);
+  if(!bleiben.length) bleiben=[tage[tage.length-1]];
+  const weg=tage.filter(t=>!bleiben.includes(t));
+  return weg.length?{bleiben,weg}:null;
+}
+function alteTageZaehlen(N){
+  if(N<0) return 0;
+  const grenze=addDays(todayIso(),-N);
+  return notes.reduce((a,n)=>{ const r=alteTage(n,grenze); return a+(r?r.weg.length:0); },0);
+}
+function alteTageAufraeumen(){
+  const N=behalteTage(); if(N<0) return 0;
+  const grenze=addDays(todayIso(),-N);
+  let anzahl=0;
+  notes.forEach(n=>{
+    const r=alteTage(n,grenze); if(!r) return;
+    const erster=r.bleiben[0];
+    // unerledigte To-dos mitnehmen -- nur, was in den bleibenden Tagen nicht schon offen steht
+    const da=new Set(r.bleiben.flatMap(t=>t.bloecke).filter(b=>(b.type==='line'||b.type==='plan')&&b.check===false)
+      .map(b=>(b.text||'').trim().toLowerCase()));
+    const mit=[];
+    if(cfg.mitnehmen!==false) r.weg.forEach(t=>t.bloecke.forEach(b=>{
+      const k=(b.text||'').trim().toLowerCase();
+      if(b.type==='line'&&b.check===false&&k&&!da.has(k)){ da.add(k); mit.push(b); }
+    }));
+    // Notiz neu zusammensetzen: der älteste bleibende Tag wird zum ersten Tag
+    const bloecke=[];
+    r.bleiben.forEach((t,i)=>{ if(i>0) bloecke.push(t.trenner); else bloecke.push(...mit); bloecke.push(...t.bloecke); });
+    n.blocks=bloecke; n.planTag=erster.d;
+    tagAufZu.delete('erst:'+n.id);
+    anzahl+=r.weg.length;
+  });
+  if(anzahl) saveNow();
+  return anzahl;
+}
+/* Beim Start und wenn die App an einem neuen Tag wieder geöffnet wird */
+let aufgeraeumtAm='';
+function tagesWechsel(){
+  const h=todayIso(); if(aufgeraeumtAm===h) return;
+  aufgeraeumtAm=h;
+  if(alteTageAufraeumen()){ renderList(); if(istOffen('#scrNote')&&note()) renderNote(); }
 }
 function kannTage(n){ return n.blocks.some(b=>(b.type==='line'&&b.check!==null)||b.type==='plan'); }
 function naechsterTagDatum(n){
@@ -1793,6 +1864,8 @@ $('#lines').addEventListener('click',async e=>{
   const ta_=e.target.closest('[data-tagauf]');
   if(ta_){ const n=note(), t=tagListe(n).find(x=>x.key===ta_.dataset.tagauf);
     if(t){ tagAufZu.set(t.key,!tagIstZu(t)); renderNote(); } return; }
+  const tv=e.target.closest('[data-tagvorlage]');
+  if(tv){ vorlageEinfuegen(tv.dataset.tagvorlage); return; }
   const tw=e.target.closest('[data-tagweg]');
   if(tw){ tagEntfernen(tw.dataset.tagweg); return; }
   const td_=e.target.closest('[data-tagdatum]');
@@ -2376,6 +2449,8 @@ function markOpts(){
   $('#optSort').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.sort===cfg.sort));
   $('#optSize').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.size===cfg.size));
   $('#optDone').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.done===cfg.done));
+  $('#optTage').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.tage===behalteTage()));
+  $('#optMit').querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.mit==='1')===(cfg.mitnehmen!==false)));
 }
 function regionStat(){
   const el=$('#regionStat'); if(!el) return;
@@ -2492,6 +2567,22 @@ $('#optSort').addEventListener('click',e=>{const b=e.target.closest('[data-sort]
 $('#optSize').addEventListener('click',e=>{const b=e.target.closest('[data-size]');if(!b)return;
   cfg.size=+b.dataset.size;document.documentElement.style.setProperty('--fs',cfg.size+'px');
   markOpts();saveNow();growAll();});
+$('#optTage').addEventListener('click',e=>{
+  const b=e.target.closest('[data-tage]'); if(!b) return;
+  const N=+b.dataset.tage; if(N===behalteTage()) return;
+  // Bevor jetzt sofort etwas gelöscht wird, einmal nachfragen
+  const z=alteTageZaehlen(N);
+  if(z&&!confirm('Dadurch '+(z===1?'wird jetzt 1 alter Tag':'werden jetzt '+z+' alte Tage')+' gelöscht.'+
+    (cfg.mitnehmen!==false?'\n\nUnerledigte To-dos daraus wandern in den ältesten Tag, der bleibt.':'')+'\n\nWeiter?')) return;
+  cfg.tageBehalten=N; markOpts(); saveNow();
+  const weg=alteTageAufraeumen();
+  renderList(); if(note()) renderNote();
+  toast(weg?(weg===1?'1 alter Tag gelöscht':weg+' alte Tage gelöscht'):'Gespeichert');
+});
+$('#optMit').addEventListener('click',e=>{
+  const b=e.target.closest('[data-mit]'); if(!b) return;
+  cfg.mitnehmen=b.dataset.mit==='1'; markOpts(); saveNow();
+});
 $('#optDone').addEventListener('click',e=>{const b=e.target.closest('[data-done]');if(!b)return;
   cfg.done=b.dataset.done;markOpts();saveNow();if(note())renderNote();});
 
@@ -3198,29 +3289,46 @@ function vorlage(){
 }
 function schnellAktualisieren(){
   const btn=$('#schnellAdd'); if(!btn) return;
-  const v=vorlage();
+  const v=vorlage(), n=note();
   btn.querySelector('span').textContent=v.name;
-  btn.querySelector('small').textContent=v.items.length?v.items.length+' To-dos':'einrichten';
+  // Mit mehreren Tagen landen die To-dos im neuesten Tag -- das steht gleich dabei
+  let ziel='';
+  if(v.items.length&&n&&hatTage(n)){
+    const tage=tagListe(n), t=tagTitel(tage[tage.length-1].d);
+    ziel=' → '+(t.rel||t.text.replace(/^(\w\w)\w*,/,'$1'));
+  }
+  btn.querySelector('small').textContent=v.items.length?v.items.length+' To-dos'+ziel:'einrichten';
 }
-function vorlageEinfuegen(){
+function vorlageEinfuegen(zielKey){
   const n=note(); if(!n) return;
   const v=vorlage();
   if(!v.items.length){ oeffneVorlage(); return; }   // noch nichts festgelegt -> gleich einrichten
-  // Was schon offen in der Liste steht, nicht doppelt eintragen
-  const offen=new Set(n.blocks.filter(b=>(b.type==='line'||b.type==='plan')&&b.check!==true)
+  /* Mit mehreren Tagen: in den angetippten Tag, sonst in den neuesten.
+     Doppelt wird nur innerhalb DIESES Tages geprüft -- sonst ließen sich die
+     täglichen To-dos am nächsten Tag nicht noch einmal eintragen. */
+  const tage=hatTage(n)?tagListe(n):null;
+  const ziel=tage?((zielKey&&tage.find(t=>t.key===zielKey))||tage[tage.length-1]):null;
+  const bereich=ziel?ziel.bloecke:n.blocks;
+  const offen=new Set(bereich.filter(b=>(b.type==='line'||b.type==='plan')&&b.check!==true)
     .map(b=>b.text.trim().toLowerCase()));
   const neu=v.items.filter(t=>!offen.has(t.trim().toLowerCase()));
-  if(!neu.length){ toast('Alle To-dos stehen schon in der Liste'); return; }
+  const wo=ziel?(()=>{ const t=tagTitel(ziel.d); return t.rel||t.text; })():'';
+  if(!neu.length){ toast(ziel?'Alle To-dos stehen schon bei '+wo:'Alle To-dos stehen schon in der Liste'); return; }
   snap();
-  // leere Zeilen am Ende entfernen, damit die To-dos direkt anschliessen
-  while(n.blocks.length){
-    const l=n.blocks[n.blocks.length-1];
-    if(l.type==='line'&&!l.text.trim()) n.blocks.pop(); else break;
+  // Ende des Ziel-Tages finden
+  let start=0, ende=n.blocks.length;
+  if(ziel&&ziel.trenner) start=n.blocks.indexOf(ziel.trenner)+1;
+  if(ziel){ const k=n.blocks.findIndex((b,i)=>i>=start&&istTrenner(b)); if(k>=0) ende=k; }
+  // leere Zeilen am Ende dieses Tages entfernen, damit die To-dos direkt anschliessen
+  while(ende>start){
+    const l=n.blocks[ende-1];
+    if(l.type==='line'&&!l.text.trim()){ n.blocks.splice(ende-1,1); ende--; } else break;
   }
-  neu.forEach(t=>n.blocks.push({id:uid(),type:'line',text:t,check:false}));
-  tagOeffnenFuer(n,n.blocks[n.blocks.length-1].id);
+  const bloecke=neu.map(t=>({id:uid(),type:'line',text:t,check:false}));
+  n.blocks.splice(ende,0,...bloecke);
+  tagOeffnenFuer(n,bloecke[0].id);
   touch(); renderNote();
-  toast(neu.length===1?'1 To-do hinzugefügt':neu.length+' To-dos hinzugefügt');
+  toast((neu.length===1?'1 To-do':neu.length+' To-dos')+(ziel?' für '+wo:'')+' hinzugefügt');
 }
 function oeffneVorlage(){
   const v=vorlage();
@@ -3238,7 +3346,7 @@ $('#vorlageSave').onclick=()=>{
 };
 $('#vorlageCancel').onclick=()=>goBack();
 $('#vorlagePick').addEventListener('click',e=>{ if(e.target.closest('[data-vorlageclose]')) goBack(); });
-$('#schnellAdd').onclick=vorlageEinfuegen;
+$('#schnellAdd').onclick=()=>vorlageEinfuegen();
 $('#schnellCfg').onclick=oeffneVorlage;
 
 /* ---- Ziele fuer Woche und Monat ---- */
@@ -3729,7 +3837,7 @@ $('#list').addEventListener('click',e=>{
 ========================================================= */
 addEventListener('pagehide',saveNow);
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) saveNow(); });
-load(); planTageErgaenzen(); altesErledigtesAufraeumen(); renderList(); markOpts();
+load(); planTageErgaenzen(); altesErledigtesAufraeumen(); tagesWechsel(); renderList(); markOpts();
 /* Erinnerungen liegen nur dann beim Server, wenn sie dort auch ankommen.
    Deshalb nicht nur beim Start abgleichen, sondern auch bei jeder Rückkehr in
    die App und sobald die Verbindung wieder da ist – ein einmal fehlgeschlagener
@@ -3742,7 +3850,7 @@ function autoSync(){
   syncReminders(false);
 }
 setTimeout(autoSync,1500);
-document.addEventListener('visibilitychange',()=>{ if(!document.hidden) autoSync(); });
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ autoSync(); tagesWechsel(); } });
 addEventListener('online',autoSync);
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
